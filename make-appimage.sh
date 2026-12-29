@@ -13,11 +13,12 @@ export DESKTOP=DUMMY
 export MAIN_BIN=cursor-agent
 
 # Deploy dependencies
-quick-sharun $(find ./AppDir/bin ! -name '*.node' -executable) /usr/bin/bash
+quick-sharun $(find ./AppDir/bin -type f ! -name '*.node' -executable) /usr/bin/bash
 
 # This is hardcoded to look into /usr/bin/ldd and causes a crash on musl systems
 # looks like we only need to patch this path away, it seems to work without it
-sed -i -e 's|/usr/bin/ldd|/XXX/YYY/ZZZ|g' ./AppDir/bin/*
+find ./AppDir/bin -maxdepth 1 -type f \
+	-exec sed -i -e 's|/usr/bin/ldd|/XXX/YYY/ZZZ|g' {} +
 
 # Turn AppDir into AppImage
 quick-sharun --make-appimage
